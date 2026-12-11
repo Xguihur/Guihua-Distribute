@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Activity {
+  id            String         @id @db.Uuid
+  title         String
+  capacity      Int
+  remaining     Int
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  registrations Registration[]
+
+  @@map("activities")
+}
+
+model User {
+  id            String         @id @db.Uuid
+  name          String
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  registrations Registration[]
+
+  @@map("users")
+}
+
+model Registration {
+  id           String        @id @db.Uuid
+  activityId   String        @map("activity_id") @db.Uuid
+  userId       String        @map("user_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  activity     Activity      @relation(fields: [activityId], references: [id], onDelete: Restrict)
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  notification Notification?
+
+  @@unique([activityId, userId])
+  @@index([userId])
+  @@map("registrations")
+}
+
+model Notification {
+  id             String       @id @db.Uuid
+  eventId        String       @unique @map("event_id") @db.Uuid
+  registrationId String       @unique @map("registration_id") @db.Uuid
+  deliveredAt    DateTime     @map("delivered_at") @db.Timestamptz(6)
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+
+  @@map("notifications")
+}

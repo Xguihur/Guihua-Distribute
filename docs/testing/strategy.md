@@ -1,6 +1,6 @@
 # 验证策略
 
-本文面向后续实施者，定义各阶段的验证范围与停止条件。所有应用用例当前均未执行，下面的路径和命令均为计划。
+本文面向后续实施者，定义各阶段的验证范围与停止条件。阶段 01–06 已实施：六个文件、32 个用例与两条人工链路均已执行，记录见[交付 spec 第 10 节](../../spec/2026-12-11-stages-01-to-06-delivery-spec.md#10-实施结果2026-12-11)。
 
 ## 证据选择
 
@@ -14,12 +14,12 @@
 
 | 阶段 | 文件，当前不存在 | 名称过滤 | 环境 |
 | --- | --- | --- | --- |
-| 01 | `apps/api/test/integration/01-registration.integration-spec.ts` | `^S01-` | API、PostgreSQL |
-| 02 | `apps/api/test/integration/02-concurrency.integration-spec.ts` | `^S02-` | API、PostgreSQL |
-| 03 | `apps/api/test/integration/03-instances.integration-spec.ts` | `^S03-` | 两个 API、Nginx、PostgreSQL |
-| 04 | `apps/api/test/integration/04-session.integration-spec.ts` | `^S04-` | 上述组件和 Redis |
-| 05 | `apps/api/test/integration/05-cache.integration-spec.ts` | `^S05-` | 上述组件 |
-| 06 | `apps/worker/test/integration/06-notifications.integration-spec.ts` | `^S06-` | API、Worker、PostgreSQL、Redis、RabbitMQ |
+| 01 | `apps/api/test/integration/01-registration.integration-spec.ts` | `^S01-` | API、PostgreSQL（已实施，8 例） |
+| 02 | `apps/api/test/integration/02-concurrency.integration-spec.ts` | `^S02-` | API、PostgreSQL（已实施，5 例） |
+| 03 | `apps/api/test/integration/03-instances.integration-spec.ts` | `^S03-` | 两个 API、内存模式实例、Nginx、PostgreSQL（已实施，3 例） |
+| 04 | `apps/api/test/integration/04-session.integration-spec.ts` | `^S04-` | 上述组件、Redis 与专属故障 Redis（已实施，5 例） |
+| 05 | `apps/api/test/integration/05-cache.integration-spec.ts` | `^S05-` | 上述组件（已实施，5 例） |
+| 06 | `apps/worker/test/integration/06-notifications.integration-spec.ts` | `^S06-` | API、Worker、PostgreSQL、Redis、RabbitMQ（已实施，6 例） |
 | 07 | `apps/worker/test/integration/07-outbox.integration-spec.ts` | `^S07-` | 阶段 06 环境 |
 | 08 | `apps/worker/test/integration/08-lock.integration-spec.ts` | `^S08-` | 阶段 07 环境、两个 Worker |
 
@@ -29,9 +29,15 @@
 
 实施时为 API 和 Worker 建立 `test:integration` 脚本。命令从仓库根目录运行，包管理器切换到对应包目录。
 
-计划形态为：`pnpm --filter @guihua/api test:integration --runTestsByPath test/integration/02-concurrency.integration-spec.ts --testNamePattern '^S02-'`。
+实际入口：
 
-Worker 使用 `@guihua/worker` 和对应文件。当前没有包清单或测试脚本，因此这些命令尚不能运行。实施前必须核对参数透传、Jest 配置和工作目录。
+```powershell
+pnpm --filter @guihua/api test:integration --runInBand --runTestsByPath test/integration/01-registration.integration-spec.ts test/integration/02-concurrency.integration-spec.ts test/integration/03-instances.integration-spec.ts test/integration/04-session.integration-spec.ts test/integration/05-cache.integration-spec.ts --testNamePattern '^S0[1-5]-'
+
+pnpm --filter @guihua/worker test:integration --runTestsByPath test/integration/06-notifications.integration-spec.ts --testNamePattern '^S06-'
+```
+
+参数通过 pnpm 透传到 Jest。测试进程自行启动固定测试端口上的 API 与 Nginx，结束后停止；上一次被强制退出时遗留的进程由测试端口清理逻辑回收。
 
 同一关的相关用例合并到一个测试进程。不得去掉名称过滤或扩大到整个目录来绕过白名单。
 

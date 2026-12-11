@@ -1,0 +1,32 @@
+{
+  "name": "guihua-distribute",
+  "version": "0.1.0",
+  "private": true,
+  "description": "报名实验室：一场 50 名额活动的分布式演进演示",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20.11 <21",
+    "pnpm": "9.15.9"
+  },
+  "scripts": {
+    "dev:full": "node scripts/dev-full.mjs",
+    "infra:start": "node scripts/infra.mjs start",
+    "infra:stop": "node scripts/infra.mjs stop",
+    "infra:status": "node scripts/infra.mjs status",
+    "gateway": "node scripts/gateway.mjs",
+    "build:packages": "pnpm --filter @guihua/contracts build && pnpm --filter @guihua/database build",
+    "db:generate": "pnpm --filter @guihua/database generate",
+    "db:migrate": "pnpm --filter @guihua/database migrate:deploy",
+    "db:seed": "pnpm --filter @guihua/database seed",
+    "db:reset:experiment": "node scripts/reset-experiment-data.mjs",
+    "test:integration:api": "pnpm --filter @guihua/api test:integration",
+    "test:integration:worker": "pnpm --filter @guihua/worker test:integration",
+    "experiment:concurrency": "node scripts/experiments/concurrency.mjs",
+    "experiment:worker": "node scripts/experiments/worker.mjs",
+    "experiment:cache": "node scripts/experiments/cache.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "20.17.10",
+    "typescript": "5.6.3"
+  }
+}

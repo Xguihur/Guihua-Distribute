@@ -1,0 +1,68 @@
+# 本项目中间件（PostgreSQL、Redis、RabbitMQ）与网关。
+# 应用默认在主机运行，因此网关通过 host.docker.internal 访问 API A/B。
+# 版本为实施时锁定的镜像 tag；本仓库的验证环境是 WSL2 主机服务，容器路径作为替代入口保留。
+name: guihua
+
+services:
+  postgres:
+    image: postgres:18.1-alpine
+    environment:
+      POSTGRES_USER: guihua
+      POSTGRES_PASSWORD: guihua_dev
+      POSTGRES_DB: guihua
+    ports:
+      - '5432:5432'
+    volumes:
+      - guihua-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U guihua -d guihua']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4.1-alpine
+    command: ['redis-server', '--bind', '0.0.0.0', '--save', '', '--appendonly', 'no']
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4.0.5-management
+    environment:
+      RABBITMQ_DEFAULT_USER: guihua
+      RABBITMQ_DEFAULT_PASS: guihua_dev
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    volumes:
+      - guihua-rabbitmq:/var/lib/rabbitmq
+    healthcheck:
+      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  gateway:
+    image: nginx:1.27.5-alpine
+    ports:
+      - '8080:8080'
+    volumes:
+      - ./nginx/docker-nginx.conf:/etc/nginx/nginx.conf:ro
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  guihua-postgres:
+  guihua-rabbitmq:

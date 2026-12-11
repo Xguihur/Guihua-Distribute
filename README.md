@@ -1,73 +1,101 @@
 # Guihua Distribute · 报名系统演进实验室
 
-这是面向前端转全栈开发者的分布式技术学习项目。项目围绕一场活动的报名功能，逐步学习数据库并发、多实例、Redis、消息队列和可靠投递。
+一场 50 名额活动的报名演示，用真实组件学习数据库并发、多实例、共享 Session、Redis 缓存与消息队列。默认运行阶段 01–06 的完整版本：两个相同 API、Nginx 轮询、Redis Session 与缓存、RabbitMQ + Worker 异步通知。
 
-**当前状态：架构设计与阶段计划已编写，业务尚未实现。** 仓库没有应用源码、依赖清单、数据库迁移或可运行的容器配置。目录中的 README 用于说明后续职责。
+**当前状态：阶段 01–06 已实现并验证。** 32 个集成用例通过，两条人工链路（完整体验、实验恢复）已在真实浏览器与真实 PostgreSQL / Redis / RabbitMQ / Nginx / API / Worker 上完成。记录见[交付 spec 第 10 节](spec/2026-12-11-stages-01-to-06-delivery-spec.md#10-实施结果2026-12-11)。
 
-## 从哪里开始
+## 快速开始
 
-1. 阅读[项目范围与完成条件](docs/plan/00-project-spec.md)。
-2. 阅读[演进路线](docs/plan/README.md)。
-3. 阅读[架构设计](docs/architecture/overview.md)和[monorepo 设计](docs/architecture/monorepo.md)。
-4. 本轮按[前六阶段一次性交付 spec](spec/2026-12-11-stages-01-to-06-delivery-spec.md)推进，阶段计划用于回看各项技术的学习目标。
+```powershell
+pnpm install
+Copy-Item .env.example .env      # 按本地中间件修改账号口令
+pnpm dev:full
+```
+
+`pnpm dev:full` 检查端口与中间件，应用迁移与幂等种子，然后启动 API A(3100)、API B(3101)、Nginx 网关(8080)、Worker、Vite 页面(5173)。打开 http://localhost:5173。
+
+完整准备、实验步骤与恢复方式见[运行与实验指南](docs/guide/running-and-experiments.md)。
 
 ## 固定业务
 
-- 预置一场活动，初始总名额为 50。
-- 预置演示用户，通过演示登录切换身份。
-- 查看活动、报名、查看自己的报名结果。
-- 后期增加报名成功通知，用数据库记录模拟通知送达。
-
-从阶段 02 起，报名必须满足：同一用户最多报名一次，名额不为负，成功报名人数加剩余名额等于总名额。
+- 预置一场活动，初始总名额 50；5 个演示身份，通过演示登录切换。
+- 查看活动、报名、查看我的报名与模拟通知。
+- 同一用户每个活动最多一条报名；重复请求返回原记录。名额不为负，成功报名数 + 剩余名额 = 总名额由事务与数据库约束共同保证。
 
 ## 技术选择
 
-| 部分 | 技术 | 首次使用 |
+| 部分 | 技术 | 版本 |
 | --- | --- | --- |
-| 前端 | Vue 3、TypeScript、Vite、Element Plus、Tailwind CSS | 阶段 01 |
-| API | NestJS、TypeScript | 阶段 01 |
-| 数据库 | PostgreSQL、Prisma | 阶段 01 |
-| monorepo | pnpm workspace | 阶段 01 |
-| 负载均衡 | Nginx、两份相同 API | 阶段 03 |
-| 共享状态 | Redis Session | 阶段 04 |
-| 缓存 | Redis | 阶段 05 |
-| 消息队列 | RabbitMQ、NestJS Worker | 阶段 06 |
-| 可靠投递 | PostgreSQL Outbox | 阶段 07 |
+| 前端 | Vue 3、TypeScript、Vite、Element Plus、Tailwind CSS | 3.5.13 / 5.4.11 / 2.9.11 / 3.4.17 |
+| API | NestJS | 10.4.22 |
+| 数据库 | PostgreSQL、Prisma | 18.7 / 6.19.3 |
+| monorepo | pnpm workspace | pnpm 9.15.9，Node 20.20.2 |
+| 负载均衡 | Nginx、两份相同 API | Nginx 1.27.5 |
+| 共享状态 | Redis Session | Redis 7.x |
+| 缓存 | Redis（Cache Aside） | 同上 |
+| 消息队列 | RabbitMQ + Worker | 4.0.5 |
+| 可靠投递 | PostgreSQL Outbox | 阶段 07，未实现 |
 
-具体依赖版本会在阶段 01 实施时核对兼容性并锁定。阶段 01 只启动 API、前端和 PostgreSQL。
-
-前端采用大量留白的黑白灰界面，以 Inter 为首选字体，通过加粗突出重点。Element Plus 承担组件交互，Tailwind CSS 辅助布局、间距与响应式。详细约定见[前端视觉规范](docs/architecture/frontend.md#视觉规范)。当前仅为设计要求，尚未安装相关依赖或实现主题。
+前端为大量留白的黑白灰界面，Inter 为首选字体（本地 `@fontsource/inter`），Element Plus 承担交互组件，Tailwind CSS 负责布局与响应式。
 
 ## 演进路线
 
 | 阶段 | 核心问题 | 状态 |
 | --- | --- | --- |
-| [01 最小报名闭环](docs/plan/01-minimal-registration/README.md) | 单用户如何完成报名 | 计划中 |
-| [02 并发与幂等](docs/plan/02-concurrency-and-idempotency/README.md) | 重复请求和并发如何保持数据正确 | 计划中 |
-| [03 多实例与负载均衡](docs/plan/03-multiple-instances/README.md) | 同一应用运行两份会发生什么 | 计划中 |
-| [04 共享 Session](docs/plan/04-shared-session/README.md) | 请求换实例后如何保持身份 | 计划中 |
-| [05 缓存](docs/plan/05-cache/README.md) | 如何减少查询并面对旧数据 | 计划中 |
-| [06 异步通知](docs/plan/06-message-queue/README.md) | 如何处理消费失败和重复消息 | 计划中 |
+| [01 最小报名闭环](docs/plan/01-minimal-registration/README.md) | 单用户如何完成报名 | 已实现 |
+| [02 并发与幂等](docs/plan/02-concurrency-and-idempotency/README.md) | 重复请求和并发如何保持数据正确 | 已实现 |
+| [03 多实例与负载均衡](docs/plan/03-multiple-instances/README.md) | 同一应用运行两份会发生什么 | 已实现 |
+| [04 共享 Session](docs/plan/04-shared-session/README.md) | 请求换实例后如何保持身份 | 已实现 |
+| [05 缓存](docs/plan/05-cache/README.md) | 如何减少查询并面对旧数据 | 已实现 |
+| [06 异步通知](docs/plan/06-message-queue/README.md) | 如何处理消费失败和重复消息 | 已实现 |
 | [07 可靠投递](docs/plan/07-transactional-outbox/README.md) | 数据库提交后消息没发出去怎么办 | 计划中 |
 | [08 Redis 锁，选修](docs/plan/08-redis-locks-optional/README.md) | 多个后台任务如何协调 | 选修，计划中 |
 
-阶段 03 会保留内存 Session 无法跨实例共享的已知问题。阶段 06 会保留数据库写入与消息发布之间的故障窗口。这些是下一阶段的学习输入，不能当作完整能力验收通过。
+阶段 03 的内存 Session 跨实例失效，以及阶段 06 的数据库提交与消息发布之间的故障窗口，是**明确保留的教学边界**，由实验稳定复现；不是未修复缺陷。
 
-## 目标架构
+## 架构（阶段 06）
 
-![阶段 07 目标架构](docs/architecture/diagrams/target-architecture.svg)
+```mermaid
+flowchart LR
+  Web[Vue 单页] -->|同源 /api| Nginx[Nginx 网关]
+  Nginx --> A[API A]
+  Nginx --> B[API B]
+  A --> PG[(PostgreSQL)]
+  B --> PG
+  A --> Redis[(Redis Session 缓存)]
+  B --> Redis
+  A -->|提交后直接发布| MQ[RabbitMQ]
+  B -->|提交后直接发布| MQ
+  MQ --> W[通知 Worker]
+  W --> PG
+```
 
-图中展示阶段 07 的设计目标，当前组件均未实现。两个后台任务属于同一个 Worker 应用。API 在本地事务中写报名和 Outbox，发送任务再将事件交给 RabbitMQ。
+数据库与队列之间没有 Outbox：进程停止或发布失败时消息可能丢失，报名仍然成功，通知为空。
+
+## 验证
+
+```powershell
+# API：26 例
+pnpm --filter @guihua/api test:integration --runInBand --runTestsByPath test/integration/01-registration.integration-spec.ts test/integration/02-concurrency.integration-spec.ts test/integration/03-instances.integration-spec.ts test/integration/04-session.integration-spec.ts test/integration/05-cache.integration-spec.ts --testNamePattern '^S0[1-5]-'
+
+# Worker：6 例
+pnpm --filter @guihua/worker test:integration --runTestsByPath test/integration/06-notifications.integration-spec.ts --testNamePattern '^S06-'
+```
+
+测试需要真实中间件（PostgreSQL、Redis、RabbitMQ、Nginx），只操作 `guihua_test` 库与 `guihua-test.*` 命名空间，会自行启动测试端口上的 API、内存模式对照实例与 Nginx。
 
 ## 仓库导航
 
+- [运行与实验指南](docs/guide/running-and-experiments.md)
+- [本次交付 spec 与验证记录](spec/2026-12-11-stages-01-to-06-delivery-spec.md)
 - [业务规则与数据设计](docs/architecture/domain-and-data.md)
 - [接口契约](docs/architecture/api-contract.md)
 - [前端设计](docs/architecture/frontend.md)
-- [本地环境与演进版本](docs/architecture/local-environment.md)
+- [本地环境与版本](docs/architecture/local-environment.md)
+- [基础设施与 Compose](infra/README.md)
 - [架构决策](docs/architecture/decisions.md)
 - [验证策略](docs/testing/strategy.md)
-- [本次设计检查记录](docs/testing/design-review.md)
-- [文档维护约定](CONTRIBUTING.md)
 
-本次只验证文档、目录和 Git 忽略规则。应用测试、性能结论和故障恢复能力均尚未验证。
+## 范围
+
+不包含阶段 07 Outbox、阶段 08 Redis 锁、真实短信/邮件、账号注册与密码体系、支付、取消报名、候补、活动 CRUD、微服务拆分、Kubernetes 与集群高可用。演示登录只接受预置身份，定位为本地学习入口。

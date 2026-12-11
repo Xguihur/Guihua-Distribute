@@ -1,6 +1,6 @@
 # HTTP 与事件契约
 
-本文面向前后端实施者，定义计划中的最小接口。所有接口尚未实现。
+本文面向前后端实施者，定义最小接口。接口已实现，验证记录见[交付 spec 第 10 节](../../spec/2026-12-11-stages-01-to-06-delivery-spec.md#10-实施结果2026-12-11)。
 
 ## 约定
 
@@ -16,7 +16,7 @@ HTTP 前缀为 `/api`。标识使用 UUID 字符串。时间使用 UTC ISO 8601 
 | `GET /api/me` | Session Cookie | 200，用户 id、name | 01 |
 | `GET /api/activities/:activityId` | activityId | 200，id、title、capacity、remaining | 01 |
 | `POST /api/activities/:activityId/registrations` | Session Cookie，无业务请求体 | 新报名 201，重复报名 200 | 01，重复契约从 02 起 |
-| `GET /api/activities/:activityId/registration` | Session Cookie | 200，registration 对象或 null | 01 |
+| `GET /api/activities/:activityId/registration` | Session Cookie | 200，registration 对象或 null（显式 JSON null） | 01 |
 
 报名响应包含 id、activityId、userId、createdAt 和 `created`。首次报名的 `created` 为 true，重复请求为 false。重复请求返回相同报名 id 和 createdAt。
 
@@ -35,7 +35,7 @@ HTTP 前缀为 `/api`。标识使用 UUID 字符串。时间使用 UTC ISO 8601 
 | 未报名用户遇到满员活动 | 409 | ACTIVITY_FULL |
 | 数据库或 Session 存储不可用 | 503 | DEPENDENCY_UNAVAILABLE |
 
-活动存在但当前用户未报名时，查询报名返回 200 和 null。数据库内部错误不直接暴露给前端。
+活动存在但当前用户未报名时，查询报名返回 200 和显式 JSON `null`（Nest 返回 `undefined` 会得到空响应体，已改为直接写响应）。数据库内部错误不直接暴露给前端。
 
 ## 重复与超时
 
@@ -49,7 +49,7 @@ Cookie 名称规划为 `guihua.sid`，使用 HttpOnly、SameSite=Lax 和根路�
 
 所有 API 实例使用相同的 Session 签名密钥。阶段 04 起使用同一个 Redis 存储，键前缀为 `guihua:session:`。
 
-写请求验证同源 Origin。测试客户端设置已配置的本地 Origin。代理信任范围只包含项目自身的反向代理。
+写请求验证同源 Origin：显式携带且不在 `ALLOWED_ORIGINS` 中返回 400 `INVALID_INPUT`，不建立 Session、不修改报名；无 Origin 的非浏览器客户端放行。测试客户端设置已配置的本地 Origin。
 
 ## 实验观察
 

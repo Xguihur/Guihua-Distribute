@@ -1,0 +1,130 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tailwind preflight 关闭，避免覆盖 Element Plus 的边框与控件基础样式；
+   这里只补最小全局重置。 */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: #ffffff;
+  color: #0b0b0c;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: #0b0b0c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* 单色主题：Element Plus 的语义色统一落到黑白灰。 */
+:root {
+  --el-font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --el-color-primary: #0b0b0c;
+  --el-color-primary-light-3: #3a3a3e;
+  --el-color-primary-light-5: #6b6b70;
+  --el-color-primary-light-7: #a1a1a6;
+  --el-color-primary-light-8: #c9c9cd;
+  --el-color-primary-light-9: #f0f0f1;
+  --el-color-primary-dark-2: #000000;
+  --el-color-success: #2b2b2f;
+  --el-color-success-light-9: #f0f0f1;
+  --el-color-warning: #4a4a4f;
+  --el-color-warning-light-9: #f0f0f1;
+  --el-color-danger: #0b0b0c;
+  --el-color-danger-light-9: #f0f0f1;
+  --el-color-error: #0b0b0c;
+  --el-color-error-light-9: #f0f0f1;
+  --el-color-info: #6b6b70;
+  --el-color-info-light-9: #f6f6f7;
+  --el-text-color-primary: #0b0b0c;
+  --el-text-color-regular: #2b2b2f;
+  --el-text-color-secondary: #6b6b70;
+  --el-text-color-placeholder: #8a8a90;
+  --el-border-color: #dcdce0;
+  --el-border-color-light: #e5e5e7;
+  --el-border-color-lighter: #ededee;
+  --el-fill-color-blank: #ffffff;
+  --el-fill-color: #f6f6f7;
+  --el-fill-color-light: #f6f6f7;
+  --el-bg-color: #ffffff;
+  --el-bg-color-overlay: #ffffff;
+  --el-border-radius-base: 2px;
+  --el-border-radius-small: 2px;
+  --el-box-shadow-light: 0 6px 24px rgba(11, 11, 12, 0.08);
+}
+
+.el-button--primary {
+  --el-button-bg-color: #0b0b0c;
+  --el-button-border-color: #0b0b0c;
+  --el-button-hover-bg-color: #2b2b2f;
+  --el-button-hover-border-color: #2b2b2f;
+  --el-button-active-bg-color: #000000;
+  --el-button-active-border-color: #000000;
+  font-weight: 600;
+}
+
+.el-button {
+  --el-button-font-weight: 500;
+}
+
+.el-button:focus-visible,
+.el-select__wrapper:focus-visible,
+.el-collapse-item__header:focus-visible {
+  outline: 2px solid #0b0b0c;
+  outline-offset: 2px;
+}
+
+.el-collapse,
+.el-collapse-item__header,
+.el-collapse-item__wrap {
+  border-color: #e5e5e7;
+  background: transparent;
+}
+
+.el-message {
+  --el-message-bg-color: #ffffff;
+  --el-message-border-color: #0b0b0c;
+  --el-message-text-color: #0b0b0c;
+  border: 1px solid #0b0b0c;
+  border-radius: 2px;
+}
+
+.el-select-dropdown__item.is-hovering {
+  background: #f6f6f7;
+}
+
+.el-select-dropdown__item.is-selected {
+  color: #0b0b0c;
+  font-weight: 600;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  font-variant-ligatures: none;
+}
+
+.break-value {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

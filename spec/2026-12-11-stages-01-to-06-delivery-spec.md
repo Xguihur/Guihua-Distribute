@@ -406,13 +406,69 @@ UI01 同时承担统一启动的联调证据，UI02 承担指南和恢复流程�
 
 实施完成后，在本文件更新实际提交、环境、版本、测试入口、每组结果和必要失败摘要。原阶段文档及根 README 同步真实状态，不把中间件已启动等同于阶段验收通过。
 
+## 10. 实施结果（2026-12-11）
+
+### 10.1 环境与版本
+
+| 项目 | 实际值 |
+| --- | --- |
+| 验证主机 | Windows 10.0.26200，Node.js 20.20.2，pnpm 9.15.9 |
+| PostgreSQL | 18.7（WSL2 Ubuntu 26.04），库 `guihua` / `guihua_test` / `guihua_experiment` |
+| Redis | 7.x（WSL2），6379 共用实例，键前缀 `guihua:session:` 与 `guihua:cache:activity:` |
+| RabbitMQ | 4.0.5 + management，队列 `guihua.notifications` / `.retry` / `.failed` |
+| Nginx | 1.27.5（Windows 版，`.local/nginx`，不进 Git），8080 轮询 A/B |
+| NestJS / Prisma / Vue / Vite | 10.4.22 / 6.19.3 / 3.5.13 / 5.4.11 |
+| Element Plus / Tailwind CSS / Inter | 2.9.11 / 3.4.17 / @fontsource/inter 5.1.1 |
+
+本机没有 Docker，Compose 配置（`infra/docker-compose.yml`，锁定 `postgres:18.1-alpine`、`redis:7.4.1-alpine`、`rabbitmq:4.0.5-management`、`nginx:1.27.5-alpine`）已提交但**未实际运行**；验证路径是 WSL2 真实服务 + 主机进程。
+
+### 10.2 命令
+
+| 目的 | 命令 |
+| --- | --- |
+| 统一启动 | `pnpm dev:full` |
+| 迁移 / 种子 | `pnpm db:migrate`、`pnpm db:seed` |
+| API 五个用例文件（26 例） | `pnpm --filter @guihua/api test:integration --runInBand --runTestsByPath test/integration/01-registration.integration-spec.ts test/integration/02-concurrency.integration-spec.ts test/integration/03-instances.integration-spec.ts test/integration/04-session.integration-spec.ts test/integration/05-cache.integration-spec.ts --testNamePattern '^S0[1-5]-'` |
+| Worker 一个用例文件（6 例） | `pnpm --filter @guihua/worker test:integration --runTestsByPath test/integration/06-notifications.integration-spec.ts --testNamePattern '^S06-'` |
+| 实验 | `pnpm experiment:concurrency`、`pnpm experiment:cache`、`pnpm experiment:worker status|pause|resume` |
+| 受限数据重置 | `pnpm db:reset:experiment -- --experiment=<标识> --confirm` |
+
+### 10.3 用例结果
+
+32 个具名用例全部通过：API 26 例（S01 8、S02 5、S03 3、S04 5、S05 5），Worker 6 例（S06）。最近一次同进程运行 API 五文件耗时约 396 s，Worker 文件约 93 s。
+
+验证期间发现并修复的实现缺陷（均以受影响文件/名称重跑确认）：
+
+| 现象 | 原因 | 修复 |
+| --- | --- | --- |
+| S01-C05 之外，我的报名未报名时返回空响应体 | Nest 返回 `null` 时省略 body | 控制器显式 `res.json(null)` |
+| S05-C01 SQL 计数为 0 | Prisma 生成 `FROM "public"."activities"`，计数正则未匹配 | 放宽正则，同时匹配带 schema 的表名 |
+| S05-F01 未观察到旧快照 | `invalidate()` 返回值语义反了（成功返回 true） | 改为返回「是否失效失败」 |
+| S06-F03 未按时进入失败队列 | 测试正则漏掉 `registrationId=` 字段 | 修正日志断言 |
+| 测试残留进程占用端口 | 强制退出时子进程未回收 | `freePorts()` 只清理本项目测试端口，并在启动后校验 `instanceId` |
+
+### 10.4 两条人工链路
+
+- **UI01 正常完整体验**：`pnpm dev:full` 启动后，桌面与 390px 窄屏都验证过：登录 → 报名 201 → 刷新我的报名 → 通知显示「模拟通知已送达」→ 切换身份后个人结果清空。折叠区可见请求标识、处理实例 A/B 与缓存状态；黑白灰、留白、Inter + 中文回退、加粗层级与 Element Plus 控件符合第 5.1 节。
+- **UI02 实验可操作性**：内存 Session 对照复现 A 登录、B 返回 401（同一 Cookie），A 仍 200；默认 Redis 模式同一 Cookie 在 A/B 均有效。`pnpm experiment:worker pause` 后报名，队列 `ready=1`、界面通知为「暂无送达记录」；`resume` 后刷新显示送达时间，队列清空。组件均可恢复到默认模式。
+
+### 10.5 保留的教学限制
+
+- 内存 Session 不跨实例（阶段 03 边界，S03-F01 复现）。
+- 数据库提交后直接发布，失败不补发（阶段 06 边界，S06-F04 复现）。恢复队列只服务后续事件。
+
+两者都是本版本明确保留的行为，不是未修复缺陷；阶段 07 的 Outbox 才会消除第二项。
+
+### 10.6 未执行
+
+- 全仓库类型检查、全量 lint、构建产物验收、覆盖率、容量压测：按第 8.4 节与 8.6 节不要求。
+- Docker Compose 路径：本机无 Docker，只核对配置文本，未运行。
+- 部署与公网验收：本轮范围为本地可体验交付。
+
 | 本轮项目 | 当前状态 |
 | --- | --- |
 | 方案核查 | 已读取本地设计与六阶段计划，基准 `bf57491`。 |
-| 本轮交付 | 创建本文件及根目录 spec 文件夹，补充项目设计与 spec 的统一前端视觉要求。 |
-| 应用及环境实现 | 未开始。 |
-| 32 个后端用例、两条人工链路 | 未实现、未执行，耗时未知。 |
+| 应用及环境实现 | 已实现 pnpm workspace、五个包、API/Worker/Web、迁移与种子、Nginx 与 Compose 配置、实验与重置脚本。 |
+| 32 个后端用例、两条人工链路 | 32/32 通过；UI01、UI02 已在真实浏览器与真实组件上完成。 |
 | 类型检查与全量回归 | 按本文不要求，未执行。 |
-| Git 提交、推送、部署 | 用户已授权提交、推送当前文档；本轮不实施业务代码或部署。 |
-
-后续收到实施指令后，按本文一次推进至阶段 06。完成时交付一个默认完整版本和受控的学习实验，不提前实现或宣称阶段 07 的可靠投递能力。
+| Git 提交、推送、部署 | 按用户本轮授权在 `main` 提交并推送；未部署。 |

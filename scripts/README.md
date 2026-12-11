@@ -1,7 +1,8 @@
-# 实验脚本，规划目录
+# Scripts
 
-本目录供后续数据重置、并发实验和故障操作使用，目前没有脚本。
-
-脚本只针对独立实验环境。数据重置需要验证数据库名称和实验标识。故障操作记录停止、恢复和最终数据状态。
-
-规划命令必须在脚本真实存在后才能运行。验证范围见[验证策略](../docs/testing/strategy.md)。
+- `dev-full.mjs`：统一启动入口。
+- `infra.mjs`：中间件启停状态。
+- `gateway.mjs` + `nginx-config.mjs`：生成并启动 Nginx。
+- `reset-experiment-data.mjs`：受保护的实验库重置。
+- `experiments/`：并发、缓存、Worker 实验。
+- `with-env.mjs`：加载根 `.env` 后执行子命令。
