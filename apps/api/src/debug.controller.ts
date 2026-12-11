@@ -2,6 +2,7 @@ import { Controller, Get, Inject } from '@nestjs/common';
 import type { AppConfig } from './config';
 import { AppError } from './common/errors';
 import { APP_CONFIG, QUERY_STATS } from './tokens';
+import type { QueryStats } from './infrastructure.module';
 
 /**
  * 仅在 TEST_HOOKS_ENABLED 时存在的测试观察入口。
