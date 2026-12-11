@@ -1,0 +1,47 @@
+# Dependencies and package-manager caches
+node_modules/
+.pnpm-store/
+.npm/
+
+# Build output and generated clients
+dist/
+build/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+packages/database/src/generated/
+
+# Local environment and secrets; examples stay versioned
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+infra/secrets/
+
+# Runtime data, local experiments, logs and reports
+.data/
+.local/
+infra/data/
+artifacts/
+logs/
+*.log
+playwright-report/
+test-results/
+.cache/
+.vite/
+.turbo/
+.archify/
+
+# Editor and operating-system files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+
+# Keep pnpm-lock.yaml, database migrations and documentation assets tracked.

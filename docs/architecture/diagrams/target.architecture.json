@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "阶段 07 目标架构 · 全部待实现",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-target/target-architecture.html",
+    "quality_profile": "showcase"
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "registration-web", "type": "frontend", "label": "Vue 报名页", "sublabel": "Element Plus · 阶段 01" },
+    { "id": "api-gateway", "type": "cloud", "label": "Nginx", "sublabel": "请求分发 · 阶段 03" },
+    { "id": "registration-api", "type": "backend", "label": "NestJS API", "sublabel": "相同代码的两个实例" },
+    { "id": "registration-db", "type": "database", "label": "PostgreSQL", "sublabel": "报名 / Outbox / 通知" },
+    { "id": "shared-redis", "type": "database", "label": "Redis", "sublabel": "Session / 详情缓存" },
+    { "id": "outbox-dispatcher", "type": "backend", "label": "事件发送任务", "sublabel": "Worker · 阶段 07" },
+    { "id": "notification-queue", "type": "messagebus", "label": "RabbitMQ", "sublabel": "持久消息 / 发布确认" },
+    { "id": "notification-consumer", "type": "backend", "label": "通知消费任务", "sublabel": "Worker · 阶段 06" }
+  ],
+  "connections": [
+    { "id": "web-to-gateway", "from": "registration-web", "to": "api-gateway", "label": "HTTP /api", "variant": "emphasis" },
+    { "id": "gateway-to-api", "from": "api-gateway", "to": "registration-api", "label": "轮询分发", "variant": "emphasis" },
+    { "id": "api-to-db", "from": "registration-api", "to": "registration-db", "label": "本地事务", "variant": "emphasis" },
+    { "id": "api-to-redis", "from": "registration-api", "to": "shared-redis", "label": "会话与缓存" },
+    { "id": "dispatcher-to-db", "from": "outbox-dispatcher", "to": "registration-db", "label": "读取 Outbox" },
+    { "id": "dispatcher-to-queue", "from": "outbox-dispatcher", "to": "notification-queue", "label": "发布并确认", "variant": "dashed" },
+    { "id": "queue-to-consumer", "from": "notification-queue", "to": "notification-consumer", "label": "投递与重投", "variant": "dashed" },
+    { "id": "consumer-to-db", "from": "notification-consumer", "to": "registration-db", "label": "幂等写通知" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "报名正确性", "items": ["数据库唯一约束与条件扣减", "报名和 Outbox 在同一事务中提交"] },
+    { "dot": "amber", "title": "异步恢复", "items": ["两个后台任务属于同一个 Worker 应用", "允许重复投递，消费端按事件去重"] },
+    { "dot": "cyan", "title": "演进边界", "items": ["首关只使用页面、API 和数据库", "图示为阶段 07 设计目标，当前尚未实现"] }
+  ]
+}
