@@ -9,7 +9,7 @@
 1. 阅读[项目范围与完成条件](docs/plan/00-project-spec.md)。
 2. 阅读[演进路线](docs/plan/README.md)。
 3. 阅读[架构设计](docs/architecture/overview.md)和[monorepo 设计](docs/architecture/monorepo.md)。
-4. 从[阶段 01：最小报名闭环](docs/plan/01-minimal-registration/README.md)开始实施。
+4. 本轮按[前六阶段一次性交付 spec](spec/2026-12-11-stages-01-to-06-delivery-spec.md)推进，阶段计划用于回看各项技术的学习目标。
 
 ## 固定业务
 
@@ -24,7 +24,7 @@
 
 | 部分 | 技术 | 首次使用 |
 | --- | --- | --- |
-| 前端 | Vue 3、TypeScript、Vite、Element Plus | 阶段 01 |
+| 前端 | Vue 3、TypeScript、Vite、Element Plus、Tailwind CSS | 阶段 01 |
 | API | NestJS、TypeScript | 阶段 01 |
 | 数据库 | PostgreSQL、Prisma | 阶段 01 |
 | monorepo | pnpm workspace | 阶段 01 |
@@ -35,6 +35,8 @@
 | 可靠投递 | PostgreSQL Outbox | 阶段 07 |
 
 具体依赖版本会在阶段 01 实施时核对兼容性并锁定。阶段 01 只启动 API、前端和 PostgreSQL。
+
+前端采用大量留白的黑白灰界面，以 Inter 为首选字体，通过加粗突出重点。Element Plus 承担组件交互，Tailwind CSS 辅助布局、间距与响应式。详细约定见[前端视觉规范](docs/architecture/frontend.md#视觉规范)。当前仅为设计要求，尚未安装相关依赖或实现主题。
 
 ## 演进路线
 

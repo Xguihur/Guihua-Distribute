@@ -6,6 +6,7 @@
 - 先读取 `README.md`、目标阶段计划和 `docs/testing/strategy.md`。
 - 保持一场活动的报名业务。业务扩展必须有明确学习目的。
 - 使用 pnpm workspace。前端、API、Worker 分开运行，共享包只承担已有的复用职责。
+- Web 遵循 `docs/architecture/frontend.md` 的视觉规范：大量留白、黑白灰、Inter 首选字体和加粗重点。保留 Element Plus 交互组件，Tailwind CSS 只承担布局与样式工具，不另造组件体系。
 - 每次实施一个阶段，保持前置阶段的数据约束。
 - 阶段 03 的 Session 问题和阶段 06 的投递窗口是明确保留的教学边界。
 - 不把尚未实现的目录、命令或测试写成可运行事实。
