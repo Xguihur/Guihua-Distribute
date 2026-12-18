@@ -13,12 +13,13 @@ let faultlessApi: ApiInstance | undefined;
 
 beforeAll(async () => {
   suite = await startSuite();
+  await faultRedis.start();
   faultlessApi = await suite.startApi({
     name: 'api-fault-redis',
     port: PORTS.faultApi,
     instanceId: 'F',
     redisUrl: `redis://127.0.0.1:${faultRedis.port}`,
-    extraEnv: { REDIS_NAMESPACE: 'guihua-fault:' },
+    extraEnv: { REDIS_NAMESPACE: 'guihua-test:fault:' },
   });
 }, 180000);
 
@@ -118,7 +119,7 @@ test('S04-F01 专属短 TTL Session 在真实 Redis 到期：me 与报名均 401
   expect(await readActivity(suite.db.prisma, activity.id)).toMatchObject({ remaining: 5 });
 });
 
-test('S04-F02 断开真实 Session 存储后报名：有限超时内 503/DEPENDENCY_UNAVAILABLE，数据库不变化', async () => {
+test('S04-F02 断开真实 Session 存储后报名：有限超时内 503、数据库不变化，持续断连后可恢复登录', async () => {
   expect(faultlessApi).toBeDefined();
   const api = faultlessApi as ApiInstance;
   const activity = await createActivity(suite.db.prisma, 5, 'S04-F02');
@@ -129,6 +130,7 @@ test('S04-F02 断开真实 Session 存储后报名：有限超时内 503/DEPENDE
   expect(loginResponse.status).toBe(200);
 
   const cookie = api.client.cookieHeader;
+  const logOffset = api.process.logs().length;
   await faultRedis.stop();
 
   const startedAt = Date.now();
@@ -143,5 +145,30 @@ test('S04-F02 断开真实 Session 存储后报名：有限超时内 503/DEPENDE
   expect(await countRegistrations(suite.db.prisma, activity.id)).toBe(0);
   expect(await readActivity(suite.db.prisma, activity.id)).toMatchObject({ remaining: 5 });
 
+  // 等待真实连接失败超过原来的 20 次上限，覆盖长时间断连后的恢复。
+  // 按实际连接错误推进，而不是用固定 sleep 猜测重连时机。
+  await waitFor(
+    'Session Redis 连续连接失败至少 21 次',
+    async () => {
+      const failures = api.process.logs().slice(logOffset).match(/\[redis:session\] redis unavailable:/g);
+      return (failures?.length ?? 0) >= 21 ? true : null;
+    },
+    { timeoutMs: 60000, intervalMs: 250 },
+  );
+
   await faultRedis.start();
+  await waitFor(
+    'Redis 恢复后同一 API 无需重启即可重新登录',
+    async () => {
+      const result = await api.client.post('/api/demo/login', { body: { userId: user.id } });
+      return result.status === 200 ? result : null;
+    },
+    { timeoutMs: 15000, intervalMs: 250 },
+  );
+
+  const me = await api.client.get('/api/me');
+  expect(me.status).toBe(200);
+  expect((me.body as { id: string }).id).toBe(user.id);
+  expect(await countRegistrations(suite.db.prisma, activity.id)).toBe(0);
+  expect(await readActivity(suite.db.prisma, activity.id)).toMatchObject({ remaining: 5 });
 });

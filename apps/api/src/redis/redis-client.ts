@@ -12,7 +12,9 @@ export function createRedisClient(config: AppConfig, label: string): RedisClient
     connectTimeout: Math.max(500, config.redisCommandTimeoutMs),
     maxRetriesPerRequest: 1,
     enableOfflineQueue: false,
-    retryStrategy: (times) => (times > 20 ? null : Math.min(200 * times, 2000)),
+    // 连接在后台持续恢复；单次命令仍受超时、重试次数与禁用离线队列约束。
+    // WSL 或 Redis 长时间重启后也能恢复，避免重试耗尽后永久停在 end 状态。
+    retryStrategy: (times) => Math.min(200 * times, 2000),
     connectionName: `guihua-${config.instanceId}-${label}`,
   });
 
