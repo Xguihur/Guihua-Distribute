@@ -9,12 +9,15 @@
     "pnpm": "9.15.9"
   },
   "scripts": {
+    "build": "turbo run build --cache=local:rw",
+    "build:packages": "turbo run build --filter=@guihua/contracts --filter=@guihua/database --cache=local:rw",
+    "build:analyze": "turbo run build --cache=local:rw --summarize --profile=.turbo/build-profile",
+    "dev:web": "turbo run dev --filter=@guihua/web --cache=local:rw",
     "dev:full": "node scripts/dev-full.mjs",
     "infra:start": "node scripts/infra.mjs start",
     "infra:stop": "node scripts/infra.mjs stop",
     "infra:status": "node scripts/infra.mjs status",
     "gateway": "node scripts/gateway.mjs",
-    "build:packages": "pnpm --filter @guihua/contracts build && pnpm --filter @guihua/database build",
     "db:generate": "pnpm --filter @guihua/database generate",
     "db:migrate": "pnpm --filter @guihua/database migrate:deploy",
     "db:seed": "pnpm --filter @guihua/database seed",
@@ -27,6 +30,7 @@
   },
   "devDependencies": {
     "@types/node": "20.17.10",
+    "turbo": "2.11.17",
     "typescript": "5.6.3"
   }
 }

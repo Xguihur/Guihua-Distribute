@@ -9,7 +9,7 @@
     "prisma"
   ],
   "scripts": {
-    "generate": "prisma generate",
+    "generate": "node ../../scripts/with-env.mjs prisma generate",
     "migrate:deploy": "node ../../scripts/with-env.mjs prisma migrate deploy",
     "migrate:status": "node ../../scripts/with-env.mjs prisma migrate status",
     "seed": "node ../../scripts/with-env.mjs ts-node --transpile-only prisma/seed.ts",

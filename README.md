@@ -30,6 +30,7 @@ pnpm dev:full
 | API | NestJS | 10.4.22 |
 | 数据库 | PostgreSQL、Prisma | 18.7 / 6.19.3 |
 | monorepo | pnpm workspace | pnpm 9.15.9，Node 20.20.2 |
+| 构建编排与缓存 | Turborepo | 2.11.17 |
 | 负载均衡 | Nginx、两份相同 API | Nginx 1.27.5 |
 | 共享状态 | Redis Session | Redis 7.x |
 | 缓存 | Redis（Cache Aside） | 同上 |
@@ -37,6 +38,14 @@ pnpm dev:full
 | 可靠投递 | PostgreSQL Outbox | 阶段 07，未实现 |
 
 前端为大量留白的黑白灰界面，Inter 为首选字体（本地 `@fontsource/inter`），Element Plus 承担交互组件，Tailwind CSS 负责布局与响应式。
+
+## Turborepo 学习支线
+
+Turborepo 可以根据包依赖安排构建顺序，并复用相同输入产生的构建结果。本项目用它管理 Web、contracts 与 database 的现有构建。pnpm 继续管理依赖，Vite 与 TypeScript 继续执行编译。[官方介绍](https://turborepo.dev/docs/getting-started/add-to-existing-repository)
+
+这条支线适合已经能启动项目、准备学习工程工具的读者。通过它可以观察：修改 Web 后哪些任务重跑、共享包如何影响下游，以及缓存命中节省了多少构建时间。
+
+**当前已接入并完成本地构建验证（2026-12-18，Turbo 2.11.17）。** 日常构建使用 `pnpm build`，耗时分析与时间线使用 `pnpm build:analyze`，只构建共享包仍用 `pnpm build:packages`，完整实验继续使用 `pnpm dev:full`。先读 [Turborepo 教学](docs/guide/turborepo.md)，验收证据见[改造 spec](spec/2026-12-18-turborepo-adoption-spec.md)。
 
 ## 演进路线
 
@@ -87,6 +96,9 @@ pnpm --filter @guihua/worker test:integration --runTestsByPath test/integration/
 ## 仓库导航
 
 - [运行与实验指南](docs/guide/running-and-experiments.md)
+- [Turborepo 教学：作用、构建缓存与耗时观察](docs/guide/turborepo.md)
+- [Turborepo 改造 spec（已实施）](spec/2026-12-18-turborepo-adoption-spec.md)
+- [Monorepo 现状与 Turborepo 定位](docs/architecture/monorepo.md)
 - [本次交付 spec 与验证记录](spec/2026-12-11-stages-01-to-06-delivery-spec.md)
 - [业务规则与数据设计](docs/architecture/domain-and-data.md)
 - [接口契约](docs/architecture/api-contract.md)

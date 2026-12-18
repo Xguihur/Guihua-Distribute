@@ -1,6 +1,6 @@
 # 架构决策
 
-本文面向维护者，记录当前设计选择及其边界。所有实现均尚未开始。
+本文面向维护者，记录设计选择及其边界。阶段 01–06 与 Turborepo 构建接入已实现，Outbox 与 Redis 锁仍为计划。
 
 | 编号 | 选择 | 原因与边界 |
 | --- | --- | --- |
@@ -15,6 +15,9 @@
 | ADR-09 | 一个 Worker 应用 | 发送与消费是两个职责，初期无需拆成两个独立工程 |
 | ADR-10 | Redis 锁选修 | 学习租约与任务协调，不扩大报名业务，不代替数据库约束与消费幂等 |
 | ADR-11 | Element Plus 单色主题、Tailwind CSS 与 Inter | 交互组件沿用 Element Plus，以黑白灰主题、大量留白和字重组织信息。Tailwind CSS 辅助布局与响应式，中文采用字体回退，不引入第二套组件体系。 |
+| ADR-12 | 在 pnpm workspace 上增量加入 Turborepo | 统一 Web、contracts 与 database 的已有构建，学习任务依赖、本地缓存与耗时观察。保留完整启动和真实实验入口；Prisma 生成每次执行，仅启用本地缓存。见[改造 spec](../../spec/2026-12-18-turborepo-adoption-spec.md)。 |
+
+ADR-01 记录首版选择。ADR-12 是后续工程学习支线，保持原有 workspace 和包边界。
 
 ## 版本策略
 
